@@ -6,11 +6,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Nettoyage strict des variables d'environnement
 const TOKEN = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
 const ACCOUNT_ID = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
-
-// Vérification que la clé ne contient que des caractères autorisés
 const cleanToken = TOKEN.replace(/[^\x21-\x7E]/g, "");
 
 const URL = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/ai/run/@cf/meta/llama-3.1-8b-instruct`;
@@ -30,8 +27,8 @@ INFORMATIONS :
 - Concours : Meilleur Consommateur (10 cmd/30j), Meilleur Parrain (10 filleuls actifs, 200$), Dimanche Gratuit (6 jours lun-sam, dim 14h-17h)
 - Réponds en français, ton chaleureux, max 4-5 lignes`;
 
-app.get("/", (req, res) => res.json({ 
-  status: "ok", 
+app.get("/", (req, res) => res.json({
+  status: "ok",
   service: "ia-rapidofl",
   token_ok: cleanToken.length > 10,
   account_ok: ACCOUNT_ID.length > 10
@@ -44,7 +41,7 @@ app.post("/ia", async (req, res) => {
       return res.status(400).json({ answer: "Message vide", type: "error" });
     }
     if (!cleanToken || !ACCOUNT_ID) {
-      return res.status(500).json({ answer: "Clé ou Account ID manquant dans Render", type: "error" });
+      return res.status(500).json({ answer: "Variables Cloudflare manquantes dans Render", type: "error" });
     }
 
     const messages = [
@@ -79,7 +76,6 @@ app.post("/ia", async (req, res) => {
 
     const answer = (j && j.result && j.result.response) || "Désolé, je n'ai pas pu répondre.";
     res.json({ answer, type: "success" });
-
   } catch (e) {
     res.status(500).json({ answer: "Erreur: " + e.message, type: "error" });
   }
